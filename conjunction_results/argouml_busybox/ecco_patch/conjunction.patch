@@ -1,0 +1,11 @@
+--- a/base/src/main/java/at/jku/isse/ecco/module/Condition.java
++++ b/base/src/main/java/at/jku/isse/ecco/module/Condition.java
+@@ -81,7 +81,7 @@
+ 		}
+ 
+ 		Formula conditionFormula;
+-		conditionFormula = formulaFactory.or(moduleFormulas);
++		conditionFormula = formulaFactory.and(moduleFormulas);
+ 		return conditionFormula.toString();
+ 	}
+ 
