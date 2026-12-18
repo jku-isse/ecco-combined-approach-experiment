@@ -22,7 +22,8 @@ RUN pip install --no-cache-dir \
 matplotlib \
 numpy \
 seaborn \
-pandas
+pandas \
+scipy
 
 WORKDIR /home/user
 COPY java/ ./java/

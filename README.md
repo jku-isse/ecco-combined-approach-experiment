@@ -30,6 +30,18 @@ This repository contains the setup for running the experiment, plotting the resu
     - [images](results/images) contains the plots created for all subject systems and for the results of the replicated study
     - [improvements.json](results/improvements/improvements.json) shows the absolute difference of how the median scores have improved between 0% and 5% added proactive traces. 
     - [significance](results/significance) contains results of performed significance tests.
+        - [effect_sizes](results/significance/effect_sizes) contains paired effect sizes with 95% confidence intervals and two-sided, Holm-adjusted Wilcoxon tests (CSV files and LaTeX tables). Differences in the CSV files are on the 0-1 scale of the scores, in the LaTeX tables in percentage points. The other files in this folder hold the original one-sided, uncorrected tests, which cannot detect decreases (e.g., of recall).
+
+## Statistical analysis
+
+To recompute the effect sizes and corrected tests from the provided databases (Python 3.10 or newer), run in the root directory of this repository:
+
+```shell
+pip install numpy pandas scipy
+python python/src/significance/effect_sizes.py
+```
+
+Use `--databases` to analyze another database file or folder and `--output` to change the target folder.
 
 ## Replication
 
