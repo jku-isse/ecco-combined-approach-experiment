@@ -84,6 +84,17 @@ docker run \
 In case of unforseen problems and failed experiment runs, just restart the container. 
 The experiment will only run scenarios that are still missing according to the configurations.
 
+### Running without Docker
+
+The repositories of the subject systems are stored as ZIP files in [ground_truth/REPOS](ground_truth/REPOS). The Docker image unpacks them automatically. 
+To run the experiment without Docker, unpack them first in the root directory of this repository:
+
+```shell
+for archive in ground_truth/REPOS/*.zip; do unzip -q "$archive" -d ground_truth/REPOS; done
+```
+
+Then, set `vevosGroundTruthDatasetPath` in the [properties file](java/src/main/resources/configuration/experiment.properties) to the absolute path of the `ground_truth` folder.
+
 ### Changing the experiment's setup
 
 To change the experimental setup configurations, adapt the [properties file](java/src/main/resources/configuration/experiment.properties).

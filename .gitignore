@@ -40,3 +40,6 @@ bin/
 
 ### Mac OS ###
 .DS_Store
+
+### Unpacked subject systems (the ZIP files are tracked) ###
+ground_truth/REPOS/*/
