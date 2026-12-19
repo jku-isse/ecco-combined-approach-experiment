@@ -31,6 +31,8 @@ public class EccoVariantCommitter implements EccoVariantCommitterInterface {
     @Override
     public void commit(){
         try{
+            // an interrupted run may have left its repository behind
+            this.cleanUp();
             Logger.info("Creating ECCO repository...");
             Files.createDirectories(this.repositoryPath);
             this.eccoService = ServiceUtils.createEccoService(this.repositoryPath);

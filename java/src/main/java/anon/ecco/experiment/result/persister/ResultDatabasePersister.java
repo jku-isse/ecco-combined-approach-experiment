@@ -4,7 +4,6 @@ import anon.ecco.experiment.config.Boosting;
 import anon.ecco.experiment.config.ExperimentIterationConfiguration;
 import anon.ecco.experiment.result.Result;
 
-import java.io.File;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.sql.*;
@@ -25,15 +24,9 @@ public class ResultDatabasePersister implements ResultPersister{
         Path databaseFullPath = (Paths.get(databaseFolderPath)).resolve(databaseName);
         this.databaseURL = SQLITE_URL_PREFIX + databaseFullPath;
 
-        if (!this.databaseExists(databaseFullPath.toString())){
-            this.createDatabase();
-            this.createResultTable();
-        }
-    }
-
-    private boolean databaseExists(String databasePath){
-        File databaseFile = new File(databasePath);
-        return databaseFile.exists() && databaseFile.isFile();
+        // only creates what is missing
+        this.createDatabase();
+        this.createResultTable();
     }
 
     @Override

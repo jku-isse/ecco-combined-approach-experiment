@@ -91,7 +91,7 @@ docker build -t experiment .
 
 A container that is based on the resulting docker image will rerun the experiments. 
 During this rerun, the container collects all results in two SQLite databases (`results.db` for disjunctions, `results_conjunction.db` for conjunctions) and uses that data to plot resulting images (those for conjunctions are in the subfolder `conjunction`).
-The complete experiment takes about 14 hours on a recent laptop and needs up to 5 GB of heap memory.
+The complete experiment takes about 14 hours on a recent laptop and needs up to 5 GB of heap memory. Docker should therefore have at least 8 GB of memory available.
 Without specifying docker volumes, the database and the resulting images will be deleted once the container is destroyed. 
 To persist the database and resulting images, you need to configure two docker volumes when running the container:
 

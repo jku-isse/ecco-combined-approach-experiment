@@ -13,8 +13,9 @@ RUN apt-get update && \
     && apt-get clean \
     && rm -rf /var/lib/apt/lists/*
 
-# Set JAVA_HOME
-ENV JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64
+# Set JAVA_HOME (the original folder name depends on the processor: amd64 or arm64)
+RUN ln -s /usr/lib/jvm/java-21-openjdk-$(dpkg --print-architecture) /usr/lib/jvm/java-21
+ENV JAVA_HOME=/usr/lib/jvm/java-21
 ENV PATH="$JAVA_HOME/bin:$PATH"
 
 # Install Python modules
@@ -34,12 +35,9 @@ RUN dos2unix ./java/gradlew
 COPY python/ ./python/
 COPY ground_truth/ ./ground_truth/
 
-# result database
-VOLUME /home/user/java/build/resources/main/database
 # result illustrations
 RUN mkdir /home/user/results
 RUN mkdir /home/user/results/images
-VOLUME /home/user/results/images
 
 RUN unzip /home/user/ground_truth/REPOS/apache-httpd.zip -d /home/user/ground_truth/REPOS
 RUN unzip /home/user/ground_truth/REPOS/argouml-spl.zip -d /home/user/ground_truth/REPOS
@@ -54,6 +52,13 @@ RUN unzip /home/user/ground_truth/REPOS/vim.zip -d /home/user/ground_truth/REPOS
 # Build the project using Gradle wrapper
 WORKDIR /home/user/java
 RUN ./gradlew build -x test
+
+# Declare the volumes after the build, as Gradle cleans the build folder
+# result database
+VOLUME /home/user/java/build/resources/main/database
+# result illustrations
+VOLUME /home/user/results/images
+
 CMD ./gradlew run && \
     python ../python/src/plotting/result_plotting.py && \
     python ../python/src/plotting/result_plotting.py build/resources/main/database/results_conjunction.db /home/user/results/images/conjunction

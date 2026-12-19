@@ -56,6 +56,8 @@ public class VevosFeatureSampler {
     public void sample(ExperimentIterationConfiguration config) throws Resources.ResourceIOException, IOException {
         Logger.info("Sampling variants...");
         this.config = config;
+        // an interrupted run may have left its variants behind
+        this.cleanUp();
         this.vevosGroundTruthDatasetPath = config.getVevosConfiguration().getVevosGroundTruthDatasetPath();
         this.vevosSplRepositoryBasePath = config.getVevosConfiguration().getVevosSplRepositoryBasePath();
         this.sample(config.getInputConfiguration().getNumberOfVariants());
