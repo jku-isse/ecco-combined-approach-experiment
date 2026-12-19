@@ -5,6 +5,8 @@ import at.jku.isse.ecco.service.EccoService;
 import java.nio.file.Path;
 
 public class ServiceUtils {
+    static { InMemoryPreferences.install(); }
+
     public static EccoService createEccoService(Path repositoryPath){
         EccoService eccoService = new EccoService();
         eccoService.setRepositoryDir(repositoryPath.resolve(".ecco").toAbsolutePath());

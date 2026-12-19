@@ -1,0 +1,11 @@
+Path;File Condition;Block Condition;Presence Condition;Line Type;start;end
+main.c;True;FEATUREA;FEATUREA;artifact;7;9
+main.c;True;FEATUREA;FEATUREA;artifact;11;13
+main.c;True;FEATUREA;FEATUREA;artifact;15;17
+main.c;True;FEATUREA;FEATUREA;artifact;19;21
+main.c;True;FEATUREA;FEATUREA;artifact;23;25
+main.c;True;FEATUREA;FEATUREA;artifact;27;29
+main.c;True;FEATUREA;FEATUREA;artifact;31;33
+main.c;True;FEATUREA;FEATUREA;artifact;35;37
+main.c;True;FEATUREA;FEATUREA;artifact;39;41
+main.c;True;FEATUREA;FEATUREA;artifact;43;45

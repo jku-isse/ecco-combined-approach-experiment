@@ -1,5 +1,8 @@
 package anon.ecco.experiment.picker.variantspick;
 
+import anon.ecco.experiment.utils.Seeds;
+import java.util.*;
+
 import anon.ecco.experiment.utils.vevos.VevosUtils;
 import lombok.Getter;
 
@@ -22,7 +25,9 @@ public class VariantPick {
     }
 
     private List<Path> pickRandomVariants(List<Path> variantPaths, int pickSize){
-        Collections.shuffle(variantPaths);
+        variantPaths = new ArrayList<>(variantPaths);
+        Collections.sort(variantPaths);
+        Collections.shuffle(variantPaths, Seeds.forVariants("order"));
         return variantPaths.subList(0, pickSize);
     }
 

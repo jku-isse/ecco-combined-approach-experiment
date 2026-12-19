@@ -32,7 +32,7 @@ public class CounterVisitor implements Node.Op.NodeVisitor {
             this.proactiveConditionCount++;
         }
 
-        String retroactiveCondition = trace.getRetroactiveConditionString();
+        String retroactiveCondition = Conditions.text(trace.getRetroactiveCondition());
         if (retroactiveCondition != null){
             this.retroactiveConditionCount++;
         }

@@ -1,6 +1,6 @@
 """Effect sizes and multiplicity-corrected tests for proactive feature traces.
 
-Compares paired repetitions (same committed variant configurations) and reports, per scenario,
+Compares paired repetitions (same committed variants) and reports, per scenario,
   * the Hodges-Lehmann estimate of the paired difference with a 95% confidence interval,
   * the matched-pairs rank-biserial correlation (1: all differences positive, -1: all negative),
   * two-sided Wilcoxon signed-rank p-values, raw and Holm-adjusted.
@@ -52,7 +52,7 @@ def load_scenarios(path: Path):
     if not files or not all(file.is_file() for file in files):
         raise FileNotFoundError(f'no result database found at {path}')
     query = (f"SELECT dataset, numberOfCommittedVariants, mistakeType, mistakePercentage, "
-             f"featureTracePercentage, boost, committedVariantConfigurations, {', '.join(config.METRICS)} "
+             f"featureTracePercentage, boost, repetition, committedVariantConfigurations, {', '.join(config.METRICS)} "
              f"FROM results WHERE featureTracePercentage IN ({', '.join(map(str, config.TRACE_PERCENTAGES))})")
     frames = []
     for file in files:
@@ -63,7 +63,7 @@ def load_scenarios(path: Path):
             connection.close()
     keys = ['dataset', 'numberOfCommittedVariants', 'mistakeType', 'mistakePercentage',
             'featureTracePercentage', 'boost']
-    return {key: group.set_index('committedVariantConfigurations').sort_index()
+    return {key: group.set_index(['repetition', 'committedVariantConfigurations']).sort_index()
             for key, group in pd.concat(frames).groupby(keys)}
 
 

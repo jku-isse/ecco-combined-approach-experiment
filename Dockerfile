@@ -23,7 +23,8 @@ matplotlib \
 numpy \
 seaborn \
 pandas \
-scipy
+scipy \
+pillow
 
 WORKDIR /home/user
 COPY java/ ./java/
@@ -53,4 +54,6 @@ RUN unzip /home/user/ground_truth/REPOS/vim.zip -d /home/user/ground_truth/REPOS
 # Build the project using Gradle wrapper
 WORKDIR /home/user/java
 RUN ./gradlew build -x test
-CMD ./gradlew run && python ../python/src/plotting/result_plotting.py
+CMD ./gradlew run && \
+    python ../python/src/plotting/result_plotting.py && \
+    python ../python/src/plotting/result_plotting.py build/resources/main/database/results_conjunction.db /home/user/results/images/conjunction

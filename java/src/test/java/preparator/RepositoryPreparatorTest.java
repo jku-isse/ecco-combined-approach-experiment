@@ -6,10 +6,12 @@ import anon.ecco.experiment.mistake.MistakeCreator;
 import anon.ecco.experiment.mistake.MistakeException;
 import anon.ecco.experiment.mistake.strategy.ErroneousConjunction;
 import anon.ecco.experiment.mistake.strategy.MistakeStrategy;
+import anon.ecco.experiment.mistake.strategy.NoMistake;
 import anon.ecco.experiment.mistake.strategy.SwappedCondition;
 import anon.ecco.experiment.mistake.strategy.SwappedFeature;
 import anon.ecco.experiment.picker.MemoryListPicker;
 import anon.ecco.experiment.picker.featuretracepicker.RandomFeatureTracePicker;
+import anon.ecco.experiment.picker.featuretracepicker.StepwiseFeatureTracePicker;
 import anon.ecco.experiment.picker.variantspick.VariantPick;
 import anon.ecco.experiment.runner.RepositoryPreparator;
 import anon.ecco.experiment.committer.EccoVariantCommitter;
@@ -34,6 +36,7 @@ import java.util.Collection;
 import java.util.LinkedList;
 import java.util.List;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.when;
 
@@ -81,8 +84,8 @@ public class RepositoryPreparatorTest {
         this.repoTraceCopies = new ArrayList<>();
         for (FeatureTrace featureTrace : this.repoTraces){
             FeatureTrace newTrace = new SerFeatureTrace(featureTrace.getNode());
-            newTrace.setRetroactiveCondition(featureTrace.getRetroactiveConditionString());
-            newTrace.setProactiveCondition(featureTrace.getProactiveConditionString());
+            newTrace.setRetroactiveCondition(featureTrace.getRetroactiveCondition());
+            newTrace.setProactiveCondition(featureTrace.getProactiveCondition());
             this.repoTraceCopies.add(newTrace);
         }
     }
@@ -135,6 +138,25 @@ public class RepositoryPreparatorTest {
         this.checkTraces();
         this.repository.buildMainTree();
         assertTrue(areCollectionsIdenticalByEquality(this.repository.getFeatureTraces(), this.repoTraceCopies));
+    }
+
+    @Test
+    public void keptTracesMatchThePercentageDespiteIdenticalLines() throws ResourceException, DirectoryException {
+        // identical lines have equal traces, which must not be kept in addition to the picked ones
+        this.deleteRepo();
+        Path variantBasePath = ResourceUtils.getResourceFolderPath("Sampling_Base_8");
+        when(variantPick.getVariantPickPaths()).thenReturn(List.of(variantBasePath.resolve("Variant_A")));
+        EccoVariantCommitterInterface committer = new EccoVariantCommitter(config);
+        committer.commit();
+        GroundTruth groundTruth = new GroundTruth(variantBasePath);
+
+        for (int percentage : new int[]{0, 25, 50, 75, 100}){
+            RepositoryPreparator preparator = new RepositoryPreparator(new MistakeCreator(new NoMistake()), new StepwiseFeatureTracePicker());
+            preparator.prepareRepository(committer.getRepository(), percentage, 0, groundTruth);
+            assertTrue(preparator.getEvaluableCount() >= 20);
+            assertEquals(preparator.getEvaluableCount() * percentage / 100, preparator.getKeptCount());
+            preparator.undoPreparation();
+        }
     }
 
     @Test

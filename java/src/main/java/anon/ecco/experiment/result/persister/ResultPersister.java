@@ -6,6 +6,12 @@ import anon.ecco.experiment.result.Result;
 
 public interface ResultPersister {
     void persist(Result result, ExperimentIterationConfiguration config, boolean boosting);
-    void cleanup(ExperimentIterationConfiguration config);
-    boolean iterationIsNecessary(ExperimentIterationConfiguration config);
+
+    /** The number of repetitions that are already stored for the given configuration. */
+    int completedRepetitions(ExperimentIterationConfiguration config);
+
+    /** Runs the given action, whose results are stored completely or not at all. */
+    default void persistTogether(Runnable action) {
+        action.run();
+    }
 }

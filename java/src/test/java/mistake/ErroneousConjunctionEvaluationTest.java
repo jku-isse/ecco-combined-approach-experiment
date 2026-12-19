@@ -2,12 +2,10 @@ package mistake;
 
 import anon.ecco.experiment.result.AssignmentPowerset;
 import anon.ecco.experiment.result.Result;
-import at.jku.isse.ecco.logic.FormulaFactoryProvider;
+import at.jku.isse.ecco.logic.LogicUtils;
 import org.junit.jupiter.api.Test;
 import org.logicng.datastructures.Assignment;
 import org.logicng.formulas.Formula;
-import org.logicng.formulas.FormulaFactory;
-import org.logicng.io.parsers.ParserException;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -15,11 +13,9 @@ import java.util.Collection;
 public class ErroneousConjunctionEvaluationTest {
 
     @Test
-    public void sampleTest() throws ParserException {
-        FormulaFactory formulaFactory = FormulaFactoryProvider.getFormulaFactory();
-
-        Formula groundTruth = formulaFactory.parse("~DEFINED___LB___WIN32__RB__ & ~DEFINED___LB__TARGET_AIX__RB__ & ~DEFINED___LB__TARGET_OPENBSD__RB__ & ~DEFINED___LB__TARGET_NETBSD__RB__ & ~DEFINED___LB__TARGET_DARWIN__RB__ & ~DEFINED___LB__TARGET_FREEBSD__RB__ & ~DEFINED___LB__TARGET_DRAGONFLY__RB__ & ~DEFINED___LB__TARGET_SOLARIS__RB__ & ~DEFINED___LB__TARGET_ANDROID__RB__ & ~DEFINED___LB__TARGET_LINUX__RB__ | DEFINED___LB__TARGET_DRAGONFLY__RB__ & ~DEFINED___LB__TARGET_FREEBSD__RB__ & ~DEFINED___LB__TARGET_NETBSD__RB__ & ~DEFINED___LB__TARGET_OPENBSD__RB__ & ~DEFINED___LB__TARGET_SOLARIS__RB__ & ~DEFINED___LB__TARGET_ANDROID__RB__ & ~DEFINED___LB__TARGET_LINUX__RB__");
-        Formula formula = formulaFactory.parse("(~DEFINED___LB___WIN32__RB__ & ~DEFINED___LB__TARGET_AIX__RB__ & ~DEFINED___LB__TARGET_OPENBSD__RB__ & ~DEFINED___LB__TARGET_NETBSD__RB__ & ~DEFINED___LB__TARGET_DARWIN__RB__ & ~DEFINED___LB__TARGET_FREEBSD__RB__ & ~DEFINED___LB__TARGET_DRAGONFLY__RB__ & ~DEFINED___LB__TARGET_SOLARIS__RB__ & ~DEFINED___LB__TARGET_ANDROID__RB__ & ~DEFINED___LB__TARGET_LINUX__RB__ | DEFINED___LB__TARGET_DRAGONFLY__RB__ & ~DEFINED___LB__TARGET_FREEBSD__RB__ & ~DEFINED___LB__TARGET_NETBSD__RB__ & ~DEFINED___LB__TARGET_OPENBSD__RB__ & ~DEFINED___LB__TARGET_SOLARIS__RB__ & ~DEFINED___LB__TARGET_ANDROID__RB__ & ~DEFINED___LB__TARGET_LINUX__RB__) & MTU_H");
+    public void sampleTest() {
+        Formula groundTruth = LogicUtils.parseString("~DEFINED___LB___WIN32__RB__ & ~DEFINED___LB__TARGET_AIX__RB__ & ~DEFINED___LB__TARGET_OPENBSD__RB__ & ~DEFINED___LB__TARGET_NETBSD__RB__ & ~DEFINED___LB__TARGET_DARWIN__RB__ & ~DEFINED___LB__TARGET_FREEBSD__RB__ & ~DEFINED___LB__TARGET_DRAGONFLY__RB__ & ~DEFINED___LB__TARGET_SOLARIS__RB__ & ~DEFINED___LB__TARGET_ANDROID__RB__ & ~DEFINED___LB__TARGET_LINUX__RB__ | DEFINED___LB__TARGET_DRAGONFLY__RB__ & ~DEFINED___LB__TARGET_FREEBSD__RB__ & ~DEFINED___LB__TARGET_NETBSD__RB__ & ~DEFINED___LB__TARGET_OPENBSD__RB__ & ~DEFINED___LB__TARGET_SOLARIS__RB__ & ~DEFINED___LB__TARGET_ANDROID__RB__ & ~DEFINED___LB__TARGET_LINUX__RB__");
+        Formula formula = LogicUtils.parseString("(~DEFINED___LB___WIN32__RB__ & ~DEFINED___LB__TARGET_AIX__RB__ & ~DEFINED___LB__TARGET_OPENBSD__RB__ & ~DEFINED___LB__TARGET_NETBSD__RB__ & ~DEFINED___LB__TARGET_DARWIN__RB__ & ~DEFINED___LB__TARGET_FREEBSD__RB__ & ~DEFINED___LB__TARGET_DRAGONFLY__RB__ & ~DEFINED___LB__TARGET_SOLARIS__RB__ & ~DEFINED___LB__TARGET_ANDROID__RB__ & ~DEFINED___LB__TARGET_LINUX__RB__ | DEFINED___LB__TARGET_DRAGONFLY__RB__ & ~DEFINED___LB__TARGET_FREEBSD__RB__ & ~DEFINED___LB__TARGET_NETBSD__RB__ & ~DEFINED___LB__TARGET_OPENBSD__RB__ & ~DEFINED___LB__TARGET_SOLARIS__RB__ & ~DEFINED___LB__TARGET_ANDROID__RB__ & ~DEFINED___LB__TARGET_LINUX__RB__) & MTU_H");
 
         //~DEFINED___LB___WIN32__RB__ & ~DEFINED___LB__TARGET_AIX__RB__ & ~DEFINED___LB__TARGET_OPENBSD__RB__ & ~DEFINED___LB__TARGET_NETBSD__RB__ & ~DEFINED___LB__TARGET_DARWIN__RB__ & ~DEFINED___LB__TARGET_FREEBSD__RB__ & ~DEFINED___LB__TARGET_DRAGONFLY__RB__ & ~DEFINED___LB__TARGET_SOLARIS__RB__ & ~DEFINED___LB__TARGET_ANDROID__RB__ & ~DEFINED___LB__TARGET_LINUX__RB__
 
@@ -27,16 +23,14 @@ public class ErroneousConjunctionEvaluationTest {
     }
 
     @Test
-    public void correctNodesAreEvaluated() throws ParserException {
-        FormulaFactory formulaFactory = FormulaFactoryProvider.getFormulaFactory();
-
-        analyseFormulaPair(formulaFactory.parse("A & C"), formulaFactory.parse("A"));
+    public void correctNodesAreEvaluated() {
+        analyseFormulaPair(LogicUtils.parseString("A & C"), LogicUtils.parseString("A"));
         System.out.println();
-        analyseFormulaPair(formulaFactory.parse("A & B & C"), formulaFactory.parse("A & B"));
+        analyseFormulaPair(LogicUtils.parseString("A & B & C"), LogicUtils.parseString("A & B"));
         System.out.println();
-        analyseFormulaPair(formulaFactory.parse("(A | B) & C"), formulaFactory.parse("A | B"));
+        analyseFormulaPair(LogicUtils.parseString("(A | B) & C"), LogicUtils.parseString("A | B"));
         System.out.println();
-        analyseFormulaPair(formulaFactory.parse("~A & C"), formulaFactory.parse("~A"));
+        analyseFormulaPair(LogicUtils.parseString("~A & C"), LogicUtils.parseString("~A"));
     }
 
     private void analyseFormulaPair(Formula formula, Formula groundTruth){;

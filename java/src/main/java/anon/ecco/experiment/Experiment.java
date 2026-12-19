@@ -7,7 +7,9 @@ import anon.ecco.experiment.result.persister.ResultDatabasePersister;
 import anon.ecco.experiment.result.persister.ResultPersister;
 import anon.ecco.experiment.runner.ExperimentRunner;
 import anon.ecco.experiment.runner.ExperimentRunnerInterface;
+import anon.ecco.experiment.runner.ConditionStrategies.Heuristic;
 import anon.ecco.experiment.sample.VevosFeatureSampler;
+import anon.ecco.experiment.utils.Seeds;
 import anon.ecco.experiment.committer.EccoVariantCommitterInterface;
 import anon.ecco.experiment.committer.EccoVariantCommitter;
 import anon.ecco.experiment.utils.resource.ResourceException;
@@ -18,28 +20,40 @@ import org.tinylog.Logger;
 import java.io.IOException;
 import java.net.URISyntaxException;
 import java.nio.file.Path;
+import java.util.EnumMap;
 import java.util.List;
+import java.util.Map;
 
 
 public class Experiment {
 
+    private static final int MAX_SAMPLES = 20;
+
     private final boolean sample;
-    private final ResultPersister resultPersister;
+    private final Map<Heuristic, ResultPersister> persisters;
 
     public Experiment(boolean sample, ResultPersister resultPersister){
+        this(sample, Map.of(Heuristic.DISJUNCTION, resultPersister));
+    }
+
+    public Experiment(boolean sample, Map<Heuristic, ResultPersister> persisters){
         this.sample = sample;
-        this.resultPersister = resultPersister;
+        this.persisters = persisters;
     }
 
     public static void main(String[] args) throws ResourceIOException, IOException, URISyntaxException, ResourceException {
-        String databasePath = ResourceUtils.getResourceFolderPathAsString("database");
-        ResultPersister persister = new ResultDatabasePersister(databasePath);
-        Experiment experiment = new Experiment(true, persister);
-
-        String configPath = ResourceUtils.getResourceFolderPathAsString("configuration/experiment.properties");
+        String configPath = args.length > 0 ? args[0] : ResourceUtils.getResourceFolderPathAsString("configuration/experiment.properties");
         Path variantBasePath = ResourceUtils.getResourceFolderPath("sample");
         ExperimentConfigurationIterator experimentConfig = new ExperimentConfigurationIterator(configPath, variantBasePath);
-        experiment.runExperiment(experimentConfig);
+
+        // one database per heuristic
+        String databasePath = ResourceUtils.getResourceFolderPathAsString("database");
+        Map<Heuristic, ResultPersister> persisters = new EnumMap<>(Heuristic.class);
+        for (Heuristic heuristic : experimentConfig.getHeuristics()){
+            String databaseName = heuristic == Heuristic.DISJUNCTION ? "results.db" : "results_conjunction.db";
+            persisters.put(heuristic, new ResultDatabasePersister(databasePath, databaseName));
+        }
+        new Experiment(true, persisters).runExperiment(experimentConfig);
     }
 
     public void runExperiment(ExperimentConfigurationIterator configIterator){
@@ -48,21 +62,45 @@ public class Experiment {
         while(configIterator.hasNext()){
             List<ExperimentIterationConfiguration> configBatch = configIterator.getNextConfigurationBatch();
             for (int i = 1; i <= numberOfRepetitions; i++) {
-                attemptExperimentRun(configBatch);
+                this.performRepetition(configBatch, i);
             }
         }
     }
 
-    private void attemptExperimentRun(List<ExperimentIterationConfiguration> configBatch){
-        try {
-            processConfigBatch(configBatch);
-        } catch (ExperimentException e){
-            // try new sample if mistakes are not possible to introduce after many tries
-            attemptExperimentRun(configBatch);
+    private void performRepetition(List<ExperimentIterationConfiguration> configBatch, int repetition){
+        Map<Heuristic, ResultPersister> necessary = this.heuristicsWithout(configBatch, repetition);
+        ExperimentIterationConfiguration firstConfig = configBatch.getFirst();
+        if (necessary.isEmpty()){
+            Logger.info(String.format("Repetition %d not necessary, as its results already exist:\n%s", repetition, firstConfig));
+            return;
         }
+        configBatch.forEach(config -> config.setRepetition(repetition));
+        for (int attempt = 0; attempt < MAX_SAMPLES; attempt++){
+            // all random decisions of a repetition follow from this key
+            Seeds.setRepetition(firstConfig.getDataset() + "|" + firstConfig.getInputConfiguration().getNumberOfVariants()
+                    + "|" + repetition + "|" + attempt);
+            try {
+                this.processConfigBatch(configBatch, necessary);
+                return;
+            } catch (ExperimentException e){
+                // try new sample if mistakes are not possible to introduce after many tries
+                Logger.info("Sampling new variants: " + e.getMessage());
+            }
+        }
+        throw new RuntimeException(String.format("No usable sample after %d attempts.", MAX_SAMPLES));
     }
 
-    private void processConfigBatch(List<ExperimentIterationConfiguration> configBatch) {
+    private Map<Heuristic, ResultPersister> heuristicsWithout(List<ExperimentIterationConfiguration> configBatch, int repetition){
+        Map<Heuristic, ResultPersister> necessary = new EnumMap<>(Heuristic.class);
+        this.persisters.forEach((heuristic, persister) -> {
+            if (configBatch.stream().anyMatch(config -> persister.completedRepetitions(config) < repetition)){
+                necessary.put(heuristic, persister);
+            }
+        });
+        return necessary;
+    }
+
+    private void processConfigBatch(List<ExperimentIterationConfiguration> configBatch, Map<Heuristic, ResultPersister> persisters) {
         VevosFeatureSampler sampler = new VevosFeatureSampler();
         EccoVariantCommitterInterface committer = null;
         ExperimentIterationConfiguration firstConfig = configBatch.getFirst();
@@ -73,10 +111,8 @@ public class Experiment {
             this.pickBatchVariants(configBatch);
             committer = new EccoVariantCommitter(firstConfig);
             committer.commit();
-            ExperimentRunnerInterface runner = new ExperimentRunner(committer.getRepository(), this.resultPersister);
-            for (ExperimentIterationConfiguration config : configBatch){
-                this.performExperimentIteration(runner, config);
-            }
+            ExperimentRunnerInterface runner = new ExperimentRunner(committer.getRepository(), persisters);
+            runner.performExperimentBatch(configBatch);
         } catch (ExperimentException e) {
             throw new ExperimentException(e);
         }  catch (Exception e) {
@@ -95,19 +131,5 @@ public class Experiment {
         ExperimentIterationConfiguration firstConfig = configBatch.getFirst();
         firstConfig.pickVariants();
         configBatch.forEach(config -> config.setVariantPick(firstConfig.getVariantPick()));
-    }
-
-    private void performExperimentIteration(ExperimentRunnerInterface runner, ExperimentIterationConfiguration config){
-        try {
-            if (this.resultPersister.iterationIsNecessary(config)) {
-                Logger.info("Running Experiment Iteration:\n" + config);
-                runner.performExperimentIteration(config);
-            } else {
-                Logger.info("Experiment iteration not necessary, as enough results already exist:\n" + config);
-            }
-        } catch (ExperimentException e){
-            this.resultPersister.cleanup(config);
-            throw new ExperimentException(e);
-        }
     }
 }

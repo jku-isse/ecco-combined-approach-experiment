@@ -1,0 +1,55 @@
+dataset,metric,number_of_variants,shapiro,ttest,wilcoxon
+ArgoUML,f1,3,0.0,0.0,0.0
+ArgoUML,f1,5,0.001,0.0,0.0
+ArgoUML,f1,7,0.01,0.0,0.0
+ArgoUML,precision,3,0.0,0.028,0.007
+ArgoUML,precision,5,0.04,0.001,0.001
+ArgoUML,precision,7,0.0,0.0,0.0
+Berkeley DB,f1,3,0.006,0.0,0.0
+Berkeley DB,f1,5,0.086,0.0,0.0
+Berkeley DB,f1,7,0.017,0.0,0.0
+Berkeley DB,precision,3,0.0,0.644,0.863
+Berkeley DB,precision,5,0.0,0.153,0.143
+Berkeley DB,precision,7,0.0,0.003,0.0
+BusyBox,f1,3,0.043,0.0,0.0
+BusyBox,f1,5,0.152,0.0,0.0
+BusyBox,f1,7,0.273,0.0,0.0
+BusyBox,precision,3,0.004,0.987,0.985
+BusyBox,precision,5,0.0,0.041,0.057
+BusyBox,precision,7,0.0,0.686,0.161
+Dia,f1,3,0.01,0.0,0.0
+Dia,f1,5,0.157,0.0,0.0
+Dia,f1,7,0.289,0.0,0.0
+Dia,precision,3,0.0,0.803,0.888
+Dia,precision,5,0.0,0.319,0.389
+Dia,precision,7,0.0,0.464,0.407
+Apache HTTP,f1,3,0.004,0.0,0.0
+Apache HTTP,f1,5,0.094,0.0,0.0
+Apache HTTP,f1,7,0.054,0.0,0.0
+Apache HTTP,precision,3,0.0,0.967,0.973
+Apache HTTP,precision,5,0.0,0.952,0.883
+Apache HTTP,precision,7,0.0,0.001,0.0
+Irssi,f1,3,0.001,0.0,0.0
+Irssi,f1,5,0.017,0.0,0.0
+Irssi,f1,7,0.5,0.0,0.0
+Irssi,precision,3,0.0,0.528,0.972
+Irssi,precision,5,0.0,0.559,0.908
+Irssi,precision,7,0.0,0.046,0.066
+LibSSH,f1,3,0.006,0.0,0.0
+LibSSH,f1,5,0.002,0.0,0.0
+LibSSH,f1,7,0.008,0.0,0.0
+LibSSH,precision,3,0.0,0.817,0.953
+LibSSH,precision,5,0.0,0.006,0.001
+LibSSH,precision,7,0.0,0.032,0.063
+OpenVPN,f1,3,0.002,0.0,0.0
+OpenVPN,f1,5,0.031,0.0,0.0
+OpenVPN,f1,7,0.05,0.0,0.0
+OpenVPN,precision,3,0.003,0.661,0.713
+OpenVPN,precision,5,0.0,0.341,0.416
+OpenVPN,precision,7,0.0,0.081,0.037
+Vim,f1,3,0.001,0.0,0.0
+Vim,f1,5,0.0,0.0,0.0
+Vim,f1,7,0.002,0.0,0.0
+Vim,precision,3,0.0,0.985,0.981
+Vim,precision,5,0.0,0.795,0.644
+Vim,precision,7,0.0,0.028,0.014

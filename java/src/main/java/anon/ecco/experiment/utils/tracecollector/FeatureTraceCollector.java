@@ -1,5 +1,6 @@
 package anon.ecco.experiment.utils.tracecollector;
 
+import anon.ecco.experiment.utils.Conditions;
 import at.jku.isse.ecco.core.Association;
 import anon.ecco.experiment.utils.vevos.GroundTruth;
 import at.jku.isse.ecco.featuretrace.FeatureTrace;
@@ -48,9 +49,13 @@ public class FeatureTraceCollector implements Node.Op.NodeVisitor {
     private boolean nodeIsEvaluable(Node.Op node){
         Optional<Location> optionalLocation = node.getProperty("Location");
         if (optionalLocation.isEmpty()){ return false; }
+        if (String.valueOf(node.getArtifact()).isBlank()){ return false; }
         Location location = optionalLocation.get();
         Formula groundTruthFormula = this.groundTruth.getCondition(location);
         if (groundTruthFormula.toString().equals("$true")){ return false; }
+        // A trace whose own condition is just true names no feature (ECCO joined the conditions of
+        // identical lines, X and ~X), so there is nothing to pick or to make wrong.
+        if ("$true".equals(Conditions.text(node.getFeatureTrace().getProactiveCondition()))){ return false; }
         return true;
     }
 
@@ -70,6 +75,8 @@ public class FeatureTraceCollector implements Node.Op.NodeVisitor {
     }
 
     public List<FeatureTrace> getNonEvaluableTraces(){
-        return this.featureTraces.stream().filter(trace -> !this.evaluableTraces.contains(trace)).toList();
+        java.util.Set<FeatureTrace> evaluable = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
+        evaluable.addAll(this.evaluableTraces);
+        return this.featureTraces.stream().filter(trace -> !evaluable.contains(trace)).toList();
     }
 }

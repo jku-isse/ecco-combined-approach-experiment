@@ -1,8 +1,10 @@
 package anon.ecco.experiment.mistake.strategy;
 
+import at.jku.isse.ecco.logic.LogicCondition;
+import anon.ecco.experiment.utils.Conditions;
 import anon.ecco.experiment.utils.CollectionUtils;
 import at.jku.isse.ecco.featuretrace.FeatureTrace;
-import at.jku.isse.ecco.featuretrace.LogicUtils;
+import at.jku.isse.ecco.logic.LogicUtils;
 import at.jku.isse.ecco.logic.FormulaFactoryProvider;
 import org.logicng.formulas.Formula;
 import org.logicng.formulas.Variable;
@@ -15,7 +17,7 @@ public class MissingConjunction extends MistakeStrategy {
     @Override
     public String createNewMistake(FeatureTrace trace) {
         try {
-            String userCondition = trace.getProactiveConditionString();
+            String userCondition = Conditions.text(trace.getProactiveCondition());
             Formula conditionFormula = LogicUtils.parseString(userCondition);
             Formula cnf = conditionFormula.cnf();
             SortedSet<Variable> variables = cnf.variables();
@@ -34,7 +36,7 @@ public class MissingConjunction extends MistakeStrategy {
             Variable toBeSwitched = CollectionUtils.getRandom(variables);
             String cnfString = cnf.toString();
             String newCondition = cnfString.replace(toBeSwitched.name(), FormulaFactoryProvider.getFormulaFactory().verum().toString());
-            trace.setProactiveCondition(newCondition);
+            trace.setProactiveCondition(LogicCondition.of(newCondition));
             return newCondition;
         } catch (Exception e) {
             throw new RuntimeException("MissingConjunction failed to create mistake.");

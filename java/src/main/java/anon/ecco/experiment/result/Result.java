@@ -49,6 +49,10 @@ public class Result {
     public void incTN(){this.tn++;}
     public void incFN(){this.fn++;}
 
+    public void add(int[] count){
+        this.tp += count[0]; this.fp += count[1]; this.tn += count[2]; this.fn += count[3];
+    }
+
     public void computeMetrics(){
         this.precision = (double) tp / (tp + fp);
         this.recall = (double) tp / (tp + fn);

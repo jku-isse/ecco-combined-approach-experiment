@@ -1,8 +1,10 @@
 package anon.ecco.experiment.mistake.strategy;
 
+import at.jku.isse.ecco.logic.LogicCondition;
+import anon.ecco.experiment.utils.Conditions;
 import anon.ecco.experiment.utils.CollectionUtils;
 import at.jku.isse.ecco.featuretrace.FeatureTrace;
-import at.jku.isse.ecco.featuretrace.LogicUtils;
+import at.jku.isse.ecco.logic.LogicUtils;
 import at.jku.isse.ecco.logic.FormulaFactoryProvider;
 import org.logicng.formulas.Formula;
 
@@ -21,7 +23,7 @@ public class ErroneousConjunction extends MistakeStrategy {
     @Override
     public String createNewMistake(FeatureTrace trace) {
         try {
-            String userConditionString = trace.getProactiveConditionString();
+            String userConditionString = Conditions.text(trace.getProactiveCondition());
             Formula userCondition = LogicUtils.parseString(userConditionString);
             Collection<String> variables = userCondition.variables().stream().map(Formula::toString).collect(Collectors.toSet());
             Collection<String> otherFeatures = this.features.stream().filter(f -> !variables.contains(f)).collect(Collectors.toSet());
@@ -31,7 +33,7 @@ public class ErroneousConjunction extends MistakeStrategy {
             String randomFeature = CollectionUtils.getRandom(otherFeatures);
             Formula featureFormula = LogicUtils.parseString(randomFeature);
             String newCondition = FormulaFactoryProvider.getFormulaFactory().and(userCondition, featureFormula).toString();
-            trace.setProactiveCondition(newCondition);
+            trace.setProactiveCondition(LogicCondition.of(newCondition));
             return newCondition;
         } catch (Exception e){
             throw new RuntimeException("ErroneousConjunction failed to make mistake.");

@@ -17,6 +17,9 @@ public class ExperimentIterationConfiguration implements Cloneable{
     private EvaluationConfiguration evaluationConfiguration;
     @Setter
     private VariantPick variantPick;
+    /** The repetition that is currently run, starting with 1. */
+    @Setter
+    private int repetition = 1;
 
     public ExperimentIterationConfiguration(int numberOfRepetitions, VevosConfiguration vevosConfiguration){
         this.numberOfRepetitions = numberOfRepetitions;

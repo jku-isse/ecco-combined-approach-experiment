@@ -1,0 +1,163 @@
+dataset,metric,number_of_variants,mistake_type,shapiro,ttest,wilcoxon
+ArgoUML,f1,3,SwappedCondition,0.858,0.0,0.0
+ArgoUML,f1,3,ErroneousConjunction,0.818,0.0,0.0
+ArgoUML,f1,3,SwappedFeature,0.795,0.0,0.0
+ArgoUML,f1,5,SwappedCondition,0.297,0.0,0.0
+ArgoUML,f1,5,ErroneousConjunction,0.394,0.0,0.0
+ArgoUML,f1,5,SwappedFeature,0.41,0.0,0.0
+ArgoUML,f1,7,SwappedCondition,0.383,0.0,0.0
+ArgoUML,f1,7,ErroneousConjunction,0.432,0.0,0.0
+ArgoUML,f1,7,SwappedFeature,0.435,0.0,0.0
+ArgoUML,precision,3,SwappedCondition,0.071,1.0,1.0
+ArgoUML,precision,3,ErroneousConjunction,0.0,0.006,0.0
+ArgoUML,precision,3,SwappedFeature,0.126,1.0,1.0
+ArgoUML,precision,5,SwappedCondition,0.047,1.0,1.0
+ArgoUML,precision,5,ErroneousConjunction,0.02,0.0,0.0
+ArgoUML,precision,5,SwappedFeature,0.216,1.0,1.0
+ArgoUML,precision,7,SwappedCondition,0.0,1.0,1.0
+ArgoUML,precision,7,ErroneousConjunction,0.032,0.0,0.0
+ArgoUML,precision,7,SwappedFeature,0.009,1.0,1.0
+Berkeley DB,f1,3,SwappedCondition,0.0,0.0,0.0
+Berkeley DB,f1,3,ErroneousConjunction,0.0,0.0,0.0
+Berkeley DB,f1,3,SwappedFeature,0.0,0.0,0.0
+Berkeley DB,f1,5,SwappedCondition,0.0,0.0,0.0
+Berkeley DB,f1,5,ErroneousConjunction,0.0,0.0,0.0
+Berkeley DB,f1,5,SwappedFeature,0.0,0.0,0.0
+Berkeley DB,f1,7,SwappedCondition,0.001,0.0,0.0
+Berkeley DB,f1,7,ErroneousConjunction,0.001,0.0,0.0
+Berkeley DB,f1,7,SwappedFeature,0.001,0.0,0.0
+Berkeley DB,precision,3,SwappedCondition,0.0,1.0,1.0
+Berkeley DB,precision,3,ErroneousConjunction,0.0,0.632,0.837
+Berkeley DB,precision,3,SwappedFeature,0.0,1.0,1.0
+Berkeley DB,precision,5,SwappedCondition,0.001,1.0,1.0
+Berkeley DB,precision,5,ErroneousConjunction,0.0,0.637,0.416
+Berkeley DB,precision,5,SwappedFeature,0.0,1.0,1.0
+Berkeley DB,precision,7,SwappedCondition,0.0,1.0,1.0
+Berkeley DB,precision,7,ErroneousConjunction,0.0,0.014,0.005
+Berkeley DB,precision,7,SwappedFeature,0.0,0.999,1.0
+BusyBox,f1,3,SwappedCondition,0.005,0.0,0.0
+BusyBox,f1,3,ErroneousConjunction,0.006,0.0,0.0
+BusyBox,f1,3,SwappedFeature,0.006,0.0,0.0
+BusyBox,f1,5,SwappedCondition,0.009,0.0,0.0
+BusyBox,f1,5,ErroneousConjunction,0.009,0.0,0.0
+BusyBox,f1,5,SwappedFeature,0.008,0.0,0.0
+BusyBox,f1,7,SwappedCondition,0.003,0.0,0.0
+BusyBox,f1,7,ErroneousConjunction,0.002,0.0,0.0
+BusyBox,f1,7,SwappedFeature,0.003,0.0,0.0
+BusyBox,precision,3,SwappedCondition,0.0,1.0,1.0
+BusyBox,precision,3,ErroneousConjunction,0.0,0.987,0.993
+BusyBox,precision,3,SwappedFeature,0.0,1.0,1.0
+BusyBox,precision,5,SwappedCondition,0.0,0.984,0.993
+BusyBox,precision,5,ErroneousConjunction,0.0,0.235,0.099
+BusyBox,precision,5,SwappedFeature,0.0,0.986,0.993
+BusyBox,precision,7,SwappedCondition,0.0,1.0,1.0
+BusyBox,precision,7,ErroneousConjunction,0.0,0.741,0.086
+BusyBox,precision,7,SwappedFeature,0.0,0.999,0.999
+Dia,f1,3,SwappedCondition,0.001,0.0,0.0
+Dia,f1,3,ErroneousConjunction,0.001,0.0,0.0
+Dia,f1,3,SwappedFeature,0.001,0.0,0.0
+Dia,f1,5,SwappedCondition,0.052,0.0,0.0
+Dia,f1,5,ErroneousConjunction,0.04,0.0,0.0
+Dia,f1,5,SwappedFeature,0.046,0.0,0.0
+Dia,f1,7,SwappedCondition,0.021,0.0,0.0
+Dia,f1,7,ErroneousConjunction,0.026,0.0,0.0
+Dia,f1,7,SwappedFeature,0.021,0.0,0.0
+Dia,precision,3,SwappedCondition,0.066,0.999,0.999
+Dia,precision,3,ErroneousConjunction,0.001,0.9,0.91
+Dia,precision,3,SwappedFeature,0.078,0.999,0.999
+Dia,precision,5,SwappedCondition,0.0,0.998,0.998
+Dia,precision,5,ErroneousConjunction,0.0,0.567,0.639
+Dia,precision,5,SwappedFeature,0.0,0.998,0.998
+Dia,precision,7,SwappedCondition,0.005,1.0,1.0
+Dia,precision,7,ErroneousConjunction,0.0,0.524,0.347
+Dia,precision,7,SwappedFeature,0.005,1.0,1.0
+Apache HTTP,f1,3,SwappedCondition,0.0,0.0,0.0
+Apache HTTP,f1,3,ErroneousConjunction,0.0,0.0,0.0
+Apache HTTP,f1,3,SwappedFeature,0.0,0.0,0.0
+Apache HTTP,f1,5,SwappedCondition,0.0,0.0,0.0
+Apache HTTP,f1,5,ErroneousConjunction,0.0,0.0,0.0
+Apache HTTP,f1,5,SwappedFeature,0.0,0.0,0.0
+Apache HTTP,f1,7,SwappedCondition,0.001,0.0,0.0
+Apache HTTP,f1,7,ErroneousConjunction,0.0,0.0,0.0
+Apache HTTP,f1,7,SwappedFeature,0.0,0.0,0.0
+Apache HTTP,precision,3,SwappedCondition,0.0,1.0,1.0
+Apache HTTP,precision,3,ErroneousConjunction,0.001,0.986,0.986
+Apache HTTP,precision,3,SwappedFeature,0.0,1.0,1.0
+Apache HTTP,precision,5,SwappedCondition,0.0,1.0,1.0
+Apache HTTP,precision,5,ErroneousConjunction,0.0,0.988,0.965
+Apache HTTP,precision,5,SwappedFeature,0.0,1.0,1.0
+Apache HTTP,precision,7,SwappedCondition,0.097,1.0,1.0
+Apache HTTP,precision,7,ErroneousConjunction,0.0,0.003,0.001
+Apache HTTP,precision,7,SwappedFeature,0.05,1.0,1.0
+Irssi,f1,3,SwappedCondition,0.1,0.0,0.0
+Irssi,f1,3,ErroneousConjunction,0.082,0.0,0.0
+Irssi,f1,3,SwappedFeature,0.101,0.0,0.0
+Irssi,f1,5,SwappedCondition,0.081,0.0,0.0
+Irssi,f1,5,ErroneousConjunction,0.089,0.0,0.0
+Irssi,f1,5,SwappedFeature,0.067,0.0,0.0
+Irssi,f1,7,SwappedCondition,0.138,0.0,0.0
+Irssi,f1,7,ErroneousConjunction,0.091,0.0,0.0
+Irssi,f1,7,SwappedFeature,0.141,0.0,0.0
+Irssi,precision,3,SwappedCondition,0.003,0.971,0.997
+Irssi,precision,3,ErroneousConjunction,0.0,0.713,0.951
+Irssi,precision,3,SwappedFeature,0.003,0.974,0.998
+Irssi,precision,5,SwappedCondition,0.035,0.998,1.0
+Irssi,precision,5,ErroneousConjunction,0.0,0.585,0.7
+Irssi,precision,5,SwappedFeature,0.024,0.997,0.999
+Irssi,precision,7,SwappedCondition,0.043,1.0,1.0
+Irssi,precision,7,ErroneousConjunction,0.0,0.072,0.068
+Irssi,precision,7,SwappedFeature,0.057,1.0,1.0
+LibSSH,f1,3,SwappedCondition,0.0,0.0,0.0
+LibSSH,f1,3,ErroneousConjunction,0.0,0.0,0.0
+LibSSH,f1,3,SwappedFeature,0.0,0.0,0.0
+LibSSH,f1,5,SwappedCondition,0.0,0.0,0.0
+LibSSH,f1,5,ErroneousConjunction,0.0,0.0,0.0
+LibSSH,f1,5,SwappedFeature,0.0,0.0,0.0
+LibSSH,f1,7,SwappedCondition,0.0,0.0,0.0
+LibSSH,f1,7,ErroneousConjunction,0.0,0.0,0.0
+LibSSH,f1,7,SwappedFeature,0.0,0.0,0.0
+LibSSH,precision,3,SwappedCondition,0.0,1.0,1.0
+LibSSH,precision,3,ErroneousConjunction,0.0,0.879,0.93
+LibSSH,precision,3,SwappedFeature,0.26,1.0,1.0
+LibSSH,precision,5,SwappedCondition,0.0,0.99,0.997
+LibSSH,precision,5,ErroneousConjunction,0.0,0.013,0.007
+LibSSH,precision,5,SwappedFeature,0.0,0.988,0.997
+LibSSH,precision,7,SwappedCondition,0.0,0.999,1.0
+LibSSH,precision,7,ErroneousConjunction,0.0,0.474,0.173
+LibSSH,precision,7,SwappedFeature,0.0,0.999,1.0
+OpenVPN,f1,3,SwappedCondition,0.0,0.0,0.0
+OpenVPN,f1,3,ErroneousConjunction,0.0,0.0,0.0
+OpenVPN,f1,3,SwappedFeature,0.0,0.0,0.0
+OpenVPN,f1,5,SwappedCondition,0.002,0.0,0.0
+OpenVPN,f1,5,ErroneousConjunction,0.002,0.0,0.0
+OpenVPN,f1,5,SwappedFeature,0.002,0.0,0.0
+OpenVPN,f1,7,SwappedCondition,0.0,0.0,0.0
+OpenVPN,f1,7,ErroneousConjunction,0.0,0.0,0.0
+OpenVPN,f1,7,SwappedFeature,0.0,0.0,0.0
+OpenVPN,precision,3,SwappedCondition,0.389,1.0,1.0
+OpenVPN,precision,3,ErroneousConjunction,0.0,0.223,0.41
+OpenVPN,precision,3,SwappedFeature,0.159,1.0,1.0
+OpenVPN,precision,5,SwappedCondition,0.007,0.992,0.998
+OpenVPN,precision,5,ErroneousConjunction,0.0,0.396,0.459
+OpenVPN,precision,5,SwappedFeature,0.011,0.991,0.998
+OpenVPN,precision,7,SwappedCondition,0.0,0.995,1.0
+OpenVPN,precision,7,ErroneousConjunction,0.0,0.035,0.01
+OpenVPN,precision,7,SwappedFeature,0.0,0.997,1.0
+Vim,f1,3,SwappedCondition,0.0,0.0,0.0
+Vim,f1,3,ErroneousConjunction,0.0,0.0,0.0
+Vim,f1,3,SwappedFeature,0.0,0.0,0.0
+Vim,f1,5,SwappedCondition,0.0,0.0,0.0
+Vim,f1,5,ErroneousConjunction,0.0,0.0,0.0
+Vim,f1,5,SwappedFeature,0.0,0.0,0.0
+Vim,f1,7,SwappedCondition,0.002,0.0,0.0
+Vim,f1,7,ErroneousConjunction,0.002,0.0,0.0
+Vim,f1,7,SwappedFeature,0.002,0.0,0.0
+Vim,precision,3,SwappedCondition,0.0,1.0,1.0
+Vim,precision,3,ErroneousConjunction,0.0,0.987,0.975
+Vim,precision,3,SwappedFeature,0.0,1.0,1.0
+Vim,precision,5,SwappedCondition,0.0,0.999,1.0
+Vim,precision,5,ErroneousConjunction,0.0,0.757,0.611
+Vim,precision,5,SwappedFeature,0.0,1.0,1.0
+Vim,precision,7,SwappedCondition,0.0,1.0,1.0
+Vim,precision,7,ErroneousConjunction,0.0,0.055,0.055
+Vim,precision,7,SwappedFeature,0.0,1.0,1.0

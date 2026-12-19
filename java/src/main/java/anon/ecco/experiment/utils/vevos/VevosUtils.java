@@ -1,5 +1,6 @@
 package anon.ecco.experiment.utils.vevos;
 
+import at.jku.isse.ecco.logic.LogicUtils;
 import at.jku.isse.ecco.featuretrace.parser.VevosCondition;
 import at.jku.isse.ecco.logic.FormulaFactoryProvider;
 import anon.ecco.experiment.utils.directory.DirectoryException;
@@ -7,7 +8,6 @@ import anon.ecco.experiment.utils.directory.DirectoryUtils;
 import org.apache.commons.collections4.CollectionUtils;
 import org.logicng.formulas.Formula;
 import org.logicng.formulas.Literal;
-import org.logicng.io.parsers.ParserException;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -114,11 +114,11 @@ public class VevosUtils {
 
     private static boolean conditionIsRelevant(List<String> features, String condition) {
         try {
-            Formula conditionFormula = FormulaFactoryProvider.getFormulaFactory().parse(condition);
+            Formula conditionFormula = LogicUtils.parseString(condition);
             Collection<Literal> literals = conditionFormula.literals();
             List<String> literalNames = literals.stream().map(Literal::name).toList();
             return features.stream().anyMatch(f -> literalNames.stream().anyMatch(ln -> ln.equals(f)));
-        } catch (ParserException e){
+        } catch (RuntimeException e){
             throw new RuntimeException("Condition could not be parsed: " + e.getMessage());
         }
     }

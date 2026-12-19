@@ -1,8 +1,10 @@
 package anon.ecco.experiment.mistake.strategy;
 
+import at.jku.isse.ecco.logic.LogicCondition;
+import anon.ecco.experiment.utils.Conditions;
 import anon.ecco.experiment.utils.CollectionUtils;
 import at.jku.isse.ecco.featuretrace.FeatureTrace;
-import at.jku.isse.ecco.featuretrace.LogicUtils;
+import at.jku.isse.ecco.logic.LogicUtils;
 import org.logicng.formulas.Formula;
 
 import java.util.Collection;
@@ -20,7 +22,7 @@ public class SwappedFeature extends MistakeStrategy {
     @Override
     public String createNewMistake(FeatureTrace trace){
         try {
-            String userConditionString = trace.getProactiveConditionString();
+            String userConditionString = Conditions.text(trace.getProactiveCondition());
             Formula userCondition = LogicUtils.parseString(userConditionString);
             Collection<String> variables = userCondition.variables().stream().map(Formula::toString).collect(Collectors.toSet());
             if (variables.isEmpty()){
@@ -33,7 +35,7 @@ public class SwappedFeature extends MistakeStrategy {
             }
             String randomFeature = CollectionUtils.getRandom(otherFeatures);
             String newCondition = userConditionString.replace(oldFeature, randomFeature);
-            trace.setProactiveCondition(newCondition);
+            trace.setProactiveCondition(LogicCondition.of(newCondition));
             return newCondition;
         } catch (Exception e){
             throw new RuntimeException("SwappedFeature failed to create mistake.");

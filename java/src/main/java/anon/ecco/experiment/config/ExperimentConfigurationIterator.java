@@ -2,6 +2,7 @@ package anon.ecco.experiment.config;
 
 import anon.ecco.experiment.picker.FeatureTraceMemoryListPicker;
 import anon.ecco.experiment.picker.featuretracepicker.RandomFeatureTracePicker;
+import anon.ecco.experiment.runner.ConditionStrategies.Heuristic;
 import anon.ecco.experiment.utils.property.PropertyUtils;
 import at.jku.isse.ecco.featuretrace.evaluation.EvaluationStrategy;
 import lombok.Getter;
@@ -22,6 +23,12 @@ public class ExperimentConfigurationIterator implements Iterator<ExperimentItera
         this.configProperties = PropertyUtils.loadProperties(configurationPath);
         this.numberOfRepetitions = PropertyUtils.loadInteger(this.configProperties, "numberOfRepetitions");
         this.createExperimentIterationConfigurations();
+    }
+
+    /** The heuristics that derive retroactive conditions; disjunctions if nothing is configured. */
+    public List<Heuristic> getHeuristics(){
+        if (!this.configProperties.containsKey("heuristics")){ return List.of(Heuristic.DISJUNCTION); }
+        return PropertyUtils.loadStringList(this.configProperties, "heuristics").stream().map(Heuristic::valueOf).toList();
     }
 
     /**

@@ -15,8 +15,14 @@ public class ResultDatabasePersister implements ResultPersister{
     private final String databaseURL;
     private final static String SQLITE_URL_PREFIX = "jdbc:sqlite:";
 
+    private Connection transaction;
+
     public ResultDatabasePersister(String databaseFolderPath){
-        Path databaseFullPath = (Paths.get(databaseFolderPath)).resolve("results.db");
+        this(databaseFolderPath, "results.db");
+    }
+
+    public ResultDatabasePersister(String databaseFolderPath, String databaseName){
+        Path databaseFullPath = (Paths.get(databaseFolderPath)).resolve(databaseName);
         this.databaseURL = SQLITE_URL_PREFIX + databaseFullPath;
 
         if (!this.databaseExists(databaseFullPath.toString())){
@@ -34,14 +40,18 @@ public class ResultDatabasePersister implements ResultPersister{
     public void persist(Result result, ExperimentIterationConfiguration config, boolean boosting) {
         String sql = "INSERT INTO results (dataset, numberOfCommittedVariants, committedVariantConfigurations, " +
                 "numberOfSampledFeatures, sampledFeatures, featureTracePercentage, mistakePercentage, " +
-                "evaluationStrategy, mistakeType, tp, fp, tn, fn, precision, recall, f1, boost, featureTracePicker) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)";
+                "evaluationStrategy, mistakeType, tp, fp, tn, fn, precision, recall, f1, boost, featureTracePicker, repetition) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)";
 
         List<String> variantPickConfigurations = config.getVariantPick().getVariantPickConfigurations();
         String variantConfigsString = String.join("; ", variantPickConfigurations);
         List<String> features = config.getVevosConfiguration().gatherSampledFeatures();
 
-        try (Connection conn = DriverManager.getConnection(this.databaseURL);
-            PreparedStatement pstmt = conn.prepareStatement(sql)){
+        if (this.transaction == null){
+            this.persistTogether(() -> this.persist(result, config, boosting));
+            return;
+        }
+
+        try (PreparedStatement pstmt = this.transaction.prepareStatement(sql)){
 
             pstmt.setString(1, config.getDataset());
             pstmt.setInt(2, variantPickConfigurations.size());
@@ -62,6 +72,7 @@ public class ResultDatabasePersister implements ResultPersister{
             int boost = boosting ? 1 : 0;
             pstmt.setInt(17, boost);
             pstmt.setString(18, config.getEvaluationConfiguration().getListPicker().getClass().getName());
+            pstmt.setInt(19, config.getRepetition());
 
             pstmt.executeUpdate();
         } catch (SQLException e) {
@@ -70,24 +81,21 @@ public class ResultDatabasePersister implements ResultPersister{
     }
 
     @Override
-    public void cleanup(ExperimentIterationConfiguration config) {
-        if (config.getVariantPick() == null) {
-            return;
-        }
-        String sql = "DELETE FROM results "
-                    + "WHERE committedVariantConfigurations = ?";
-        try (Connection conn = DriverManager.getConnection(this.databaseURL);
-             PreparedStatement pstmt = conn.prepareStatement(sql)){
-            pstmt.setString(1, config.getVariantPick().toString());
-            pstmt.executeUpdate();
+    public void persistTogether(Runnable action) {
+        try (Connection conn = DriverManager.getConnection(this.databaseURL)) {
+            conn.setAutoCommit(false);
+            this.transaction = conn;
+            action.run();
+            conn.commit();
         } catch (SQLException e) {
-            throw new RuntimeException("Cleaning up database failed for configuration "
-                                        + config.getVariantPick().toString() + ": " + e.getMessage());
+            throw new RuntimeException("Entering data to database failed: " + e.getMessage());
+        } finally {
+            this.transaction = null;
         }
     }
 
     @Override
-    public boolean iterationIsNecessary(ExperimentIterationConfiguration config) {
+    public int completedRepetitions(ExperimentIterationConfiguration config) {
         String sql = "SELECT COUNT(*) FROM results WHERE"
                 + "	dataset = ? AND"
                 + "	numberOfCommittedVariants = ? AND"
@@ -111,8 +119,7 @@ public class ResultDatabasePersister implements ResultPersister{
                 count = rs.getInt(1);
             }
         } catch (SQLException e) {
-            System.out.println("Checking iterations in database failed for configuration "
-                    + config + "\n: " + e.getMessage());
+            throw new RuntimeException("Checking repetitions in database failed: " + e.getMessage());
         }
 
         int multiplicator = 1;
@@ -120,7 +127,7 @@ public class ResultDatabasePersister implements ResultPersister{
             multiplicator = 2;
         }
 
-        return count < (config.getNumberOfRepetitions() * multiplicator);
+        return count / multiplicator;
     }
 
     private void createResultTable(){
@@ -143,7 +150,8 @@ public class ResultDatabasePersister implements ResultPersister{
                 + "	recall DOUBLE NOT NULL,"
                 + "	f1 DOUBLE NOT NULL,"
                 + " boost INTEGER NOT NULL,"
-                + " featureTracePicker TEXT NOT NULL);";
+                + " featureTracePicker TEXT NOT NULL,"
+                + " repetition INTEGER NOT NULL);";
 
         try (Connection conn = DriverManager.getConnection(this.databaseURL)){
             Statement stmt = conn.createStatement();

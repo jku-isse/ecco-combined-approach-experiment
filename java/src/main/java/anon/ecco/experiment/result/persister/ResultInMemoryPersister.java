@@ -23,12 +23,7 @@ public class ResultInMemoryPersister implements ResultPersister {
     }
 
     @Override
-    public void cleanup(ExperimentIterationConfiguration config) {
-        // nothing to do here
-    }
-
-    @Override
-    public boolean iterationIsNecessary(ExperimentIterationConfiguration config) {
-        return true;
+    public int completedRepetitions(ExperimentIterationConfiguration config) {
+        return 0;
     }
 }

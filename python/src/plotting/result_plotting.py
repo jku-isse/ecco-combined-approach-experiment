@@ -1,10 +1,16 @@
+"""Plots the results of the experiment.
+
+Usage: python result_plotting.py [DATABASE [TARGET_FOLDER]]
+"""
 import traceback
 from typing import List
 import matplotlib
+matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 import seaborn as sns
 import pandas as pd
+from PIL import Image
 import os
 import sys
 from pathlib import Path
@@ -72,7 +78,6 @@ class ResultPlotter:
         plt.rcParams['legend.fontsize'] = 15  # Legend font size
         plt.rcParams['grid.linewidth'] = 0.8  # Set grid line width
         plt.rcParams['grid.color'] = 'lightgrey'  # Set grid color to light grey
-        plt.grid(True)
 
         plt.figure(figsize=(14, 8))
         custom_palette = ["#92C5F9", "#AFDC8F", "#F8AE54"]
@@ -86,7 +91,17 @@ class ResultPlotter:
         plt.ylim(0, 1)
 
         file_path = os.path.join(self.target_path, f'{system}_combined_{metric}_boost{utils.boolean2int(boost)}.png')
+        ResultPlotter.save(file_path)
+
+    @staticmethod
+    def save(file_path: str):
         plt.savefig(file_path, dpi=300)
+        plt.close()
+        if file_path.endswith('.png'):
+            # the plots have few colors: a palette makes the files much smaller
+            with Image.open(file_path) as image:
+                smaller = image.convert('RGB').quantize(128, dither=Image.Dither.NONE)
+            smaller.save(file_path, optimize=True, dpi=(300, 300))
 
     @staticmethod
     def get_metric_pretty_name(metric: str):
@@ -140,12 +155,11 @@ class ResultPlotter:
 
         # Save and show the plot
         file_path = os.path.join(self.target_path, f'{system}_{metric}_{variant_number}variants_boost{utils.boolean2int(boost)}_{trace_percentage}ft_{mistake_type}.png')
-        plt.savefig(file_path, dpi=300)
-        matplotlib.pyplot.close()
+        ResultPlotter.save(file_path)
 
     def get_robustness_dataframes(self, dataset, metric, variant_number, mistake_type, trace_percentage, boost):
         data1 = self.database_handler.get_mistake_experiment_data(dataset, metric, variant_number,0, "NoMistake", 0, boost,
-                                                    "anon.ecco.experiment.picker.featuretracepicker.RandomFeatureTracePicker")
+                                                    config.TRACE_PICKER)
         dfs = []
 
         data1 = [item[0] for item in data1]
@@ -154,7 +168,7 @@ class ResultPlotter:
         dfs.append(df1)
 
         data2 = self.database_handler.get_mistake_experiment_data(dataset, metric, variant_number, trace_percentage, "NoMistake", 0, boost,
-                                                    "anon.ecco.experiment.picker.featuretracepicker.RandomFeatureTracePicker")
+                                                    config.TRACE_PICKER)
         data2 = [item[0] for item in data2]
         condition2 = [trace_percentage] * len(data2)
         df2 = pd.DataFrame({'value': data2, 'dataset': f'{trace_percentage}\n0', 'condition': condition2})
@@ -164,19 +178,24 @@ class ResultPlotter:
             amount_faulty = trace_percentage * (mistake_percentage / 100)
             amount_correct = trace_percentage - amount_faulty
             data = self.database_handler.get_mistake_experiment_data(dataset, metric, variant_number, trace_percentage, mistake_type, mistake_percentage, boost,
-                                                                      "anon.ecco.experiment.picker.featuretracepicker.RandomFeatureTracePicker")
+                                                                      config.TRACE_PICKER)
             data = [item[0] for item in data]
             condition = [trace_percentage] * len(data)
             df = pd.DataFrame(
             {'value': data, 'dataset': f'{amount_correct}\n{amount_faulty}', 'condition': condition})
             dfs.append(df)
 
+        if any(df.empty for df in dfs):
+            raise ValueError(f'no results for {dataset}, {variant_number} variants, {trace_percentage}% traces, {mistake_type}')
         return pd.concat(dfs)
 
 
 if __name__ == "__main__":
-    plotter = ResultPlotter(TARGET_PATH, 
-                            config.DATABASE_PATH, 
+    database_path = sys.argv[1] if len(sys.argv) > 1 else config.DATABASE_PATH
+    target_path = sys.argv[2] if len(sys.argv) > 2 else TARGET_PATH
+    os.makedirs(target_path, exist_ok=True)
+    plotter = ResultPlotter(target_path,
+                            database_path,
                             config.SYSTEMS, 
                             config.METRICS, 
                             config.VARIANT_NUMBERS, 

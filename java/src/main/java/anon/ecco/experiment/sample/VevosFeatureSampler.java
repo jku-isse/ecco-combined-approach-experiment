@@ -64,11 +64,10 @@ public class VevosFeatureSampler {
     private void sample(int noVariants) throws Resources.ResourceIOException, IOException {
         int minVariantFeatures = config.getVevosConfiguration().getMinVariantFeatures();
         int maxVariantFeatures = config.getVevosConfiguration().getMaxVariantFeatures();
-        SimpleSampler variantsSampler = SimpleSampler.CreateRandomSampler(noVariants, minVariantFeatures, maxVariantFeatures);
-        this.sample(variantsSampler);
+        this.sample(new SeededSampler(noVariants, minVariantFeatures, maxVariantFeatures));
     }
 
-    private void sample(SimpleSampler sampler) throws IOException, Resources.ResourceIOException {
+    private void sample(SeededSampler sampler) throws IOException, Resources.ResourceIOException {
         VariabilityDataset dataset = Resources.Instance().load(VariabilityDataset.class, this.vevosGroundTruthDatasetPath);
         VariabilityHistory history = dataset.getVariabilityHistory(new LongestNonOverlappingSequences());
         SPLRepository splRepository = new SPLRepository(this.vevosSplRepositoryBasePath);

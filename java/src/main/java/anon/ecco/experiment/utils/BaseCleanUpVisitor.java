@@ -1,5 +1,6 @@
 package anon.ecco.experiment.utils;
 
+import at.jku.isse.ecco.logic.LogicCondition;
 import at.jku.isse.ecco.featuretrace.FeatureTrace;
 import at.jku.isse.ecco.tree.Node;
 
@@ -17,15 +18,15 @@ public class BaseCleanUpVisitor implements Node.Op.NodeVisitor {
     @Override
     public void visit(Node.Op node) {
         FeatureTrace trace = node.getFeatureTrace();
-        String retroactiveCondition = trace.getRetroactiveConditionString();
-        String proactiveCondition = trace.getProactiveConditionString();
+        String retroactiveCondition = Conditions.text(trace.getRetroactiveCondition());
+        String proactiveCondition = Conditions.text(trace.getProactiveCondition());
         
         if (retroactiveCondition != null){
             if (retroactiveCondition.contains("||") && retroactiveCondition.contains(this.baseFeatureName)){
                 throw new RuntimeException("seems to be possible for base to be in disjunction.");
             }
             String cleanedRetroactiveCondition = retroactiveCondition.replace(this.baseFeatureName, this.TRUE_CONSTANT);
-            trace.setRetroactiveCondition(cleanedRetroactiveCondition);
+            trace.setRetroactiveCondition(LogicCondition.of(cleanedRetroactiveCondition));
         }
         
         if (proactiveCondition != null){
@@ -33,7 +34,7 @@ public class BaseCleanUpVisitor implements Node.Op.NodeVisitor {
                 throw new RuntimeException("seems to be possible for base to be in disjunction.");
             }
             String cleanedProactiveCondition = proactiveCondition.replace(this.baseFeatureName, this.TRUE_CONSTANT);
-            trace.setProactiveCondition(cleanedProactiveCondition);
+            trace.setProactiveCondition(LogicCondition.of(cleanedProactiveCondition));
         }
     }
 }

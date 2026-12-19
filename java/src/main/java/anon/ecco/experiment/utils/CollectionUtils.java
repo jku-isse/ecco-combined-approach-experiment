@@ -4,9 +4,9 @@ import java.util.*;
 
 public class CollectionUtils {
     public static <E> E getRandom(Collection<E> e) {
-        return e.stream()
-                .skip((int) (e.size() * Math.random()))
-                .findFirst().get();
+        List<E> candidates = new ArrayList<>(e);
+        candidates.sort(Comparator.comparing(Object::toString));
+        return candidates.get(Seeds.current().nextInt(candidates.size()));
     }
 
     // https://stackoverflow.com/questions/1670862/obtaining-a-powerset-of-a-set-in-java

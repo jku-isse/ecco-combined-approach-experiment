@@ -1,22 +1,12 @@
 package mistake;
 
 import anon.ecco.experiment.mistake.strategy.*;
-import at.jku.isse.ecco.core.Association;
-import at.jku.isse.ecco.core.Commit;
-import at.jku.isse.ecco.core.Variant;
-import at.jku.isse.ecco.dao.EntityFactory;
 import anon.ecco.experiment.mistake.MistakeCreator;
 import anon.ecco.experiment.mistake.MistakeException;
-import at.jku.isse.ecco.feature.Configuration;
-import at.jku.isse.ecco.feature.Feature;
 import at.jku.isse.ecco.featuretrace.FeatureTrace;
-import at.jku.isse.ecco.featuretrace.LogicUtils;
-import at.jku.isse.ecco.featuretrace.evaluation.EvaluationStrategy;
+import at.jku.isse.ecco.logic.LogicUtils;
 import at.jku.isse.ecco.logic.FormulaFactoryProvider;
-import at.jku.isse.ecco.maintree.building.MainTreeBuildingStrategy;
-import at.jku.isse.ecco.module.Module;
 import at.jku.isse.ecco.repository.Repository;
-import at.jku.isse.ecco.tree.Node;
 import mistake.stubs.FeatureTraceStub;
 import org.junit.jupiter.api.Test;
 import org.logicng.formulas.Formula;
@@ -28,13 +18,15 @@ import java.util.LinkedList;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.doReturn;
+import static org.mockito.Mockito.mock;
 
 
 public class MistakeCreatorTest {
 
-    String FAULTY_CONDITION = "faulty condition";
-    String CORRECT_CONDITION = "correct condition";
-    String DIFFERENT_CORRECT_CONDITION = "different correct condition";
+    String FAULTY_CONDITION = "FAULTY";
+    String CORRECT_CONDITION = "CORRECT";
+    String DIFFERENT_CORRECT_CONDITION = "DIFFERENT_CORRECT";
 
     @Mock
     Repository.Op repositoryMock;
@@ -59,7 +51,7 @@ public class MistakeCreatorTest {
         mistakeCreator.createMistakePercentage(repositoryMock, traceCollection, 100);
         mistakeCreator.restoreOriginalConditions();
 
-        assertEquals(2, traceCollection.stream().filter(trace -> trace.getProactiveConditionString().equals(CORRECT_CONDITION)).toList().size());
+        assertEquals(2, traceCollection.stream().filter(trace -> trace.getProactiveCondition().text().equals(CORRECT_CONDITION)).toList().size());
     }
 
     @Test
@@ -74,8 +66,8 @@ public class MistakeCreatorTest {
         mistakeCreator.createMistakePercentage(repositoryMock, traceCollection, 100);
         mistakeCreator.restoreOriginalConditions();
 
-        assertEquals(CORRECT_CONDITION, firstTrace.getProactiveConditionString());
-        assertEquals(DIFFERENT_CORRECT_CONDITION, secondTrace.getProactiveConditionString());
+        assertEquals(CORRECT_CONDITION, firstTrace.getProactiveCondition().text());
+        assertEquals(DIFFERENT_CORRECT_CONDITION, secondTrace.getProactiveCondition().text());
     }
 
     @Test
@@ -114,13 +106,13 @@ public class MistakeCreatorTest {
         traceCollection.add(trace1);
         traceCollection.add(trace2);
         traceCollection.add(trace3);
-        mistake.MistakeCreatorTest.MockRepository repo = new mistake.MistakeCreatorTest.MockRepository(traceCollection);
+        Repository.Op repo = mockRepository(traceCollection);
 
         SwappedCondition swappedCondition = new SwappedCondition();
         swappedCondition.init(repo);
 
         swappedCondition.createMistake(trace1);
-        assertNotEquals("A & B", trace1.getProactiveConditionString());
+        assertNotEquals("A & B", trace1.getProactiveCondition().text());
     }
 
     @Test
@@ -132,7 +124,7 @@ public class MistakeCreatorTest {
         traceCollection.add(trace1);
         traceCollection.add(trace2);
         traceCollection.add(trace3);
-        mistake.MistakeCreatorTest.MockRepository repo = new mistake.MistakeCreatorTest.MockRepository(traceCollection);
+        Repository.Op repo = mockRepository(traceCollection);
 
         SwappedCondition swappedCondition = new SwappedCondition();
         swappedCondition.init(repo);
@@ -155,7 +147,7 @@ public class MistakeCreatorTest {
         ErroneousConjunction erroneousConjunction = new ErroneousConjunction(List.of(features));
         erroneousConjunction.init(null);
         erroneousConjunction.createMistake(trace1);
-        assertEquals("A & B & C", trace1.getProactiveConditionString());
+        assertEquals("A & B & C", trace1.getProactiveCondition().text());
     }
 
     @Test
@@ -165,7 +157,7 @@ public class MistakeCreatorTest {
         ErroneousConjunction erroneousConjunction = new ErroneousConjunction(List.of(features));
         erroneousConjunction.init(null);
         erroneousConjunction.createMistake(trace1);
-        assertEquals("(A | B) & C", trace1.getProactiveConditionString());
+        assertEquals("(A | B) & C", trace1.getProactiveCondition().text());
     }
 
     @Test
@@ -174,7 +166,7 @@ public class MistakeCreatorTest {
         String[] features = {"A", "B"};
         ErroneousConjunction erroneousConjunction = new ErroneousConjunction(List.of(features));
         erroneousConjunction.createMistake(trace1);
-        assertEquals("~A & B", trace1.getProactiveConditionString());
+        assertEquals("~A & B", trace1.getProactiveCondition().text());
     }
 
     @Test
@@ -193,7 +185,7 @@ public class MistakeCreatorTest {
         SwappedFeature swappedFeature = new SwappedFeature(List.of(features));
         swappedFeature.init(null);
         swappedFeature.createMistake(trace1);
-        assertEquals("B", trace1.getProactiveConditionString());
+        assertEquals("B", trace1.getProactiveCondition().text());
     }
 
     @Test
@@ -203,7 +195,7 @@ public class MistakeCreatorTest {
         SwappedFeature swappedFeature = new SwappedFeature(List.of(features));
         swappedFeature.init(null);
         swappedFeature.createMistake(trace1);
-        assertEquals("~B", trace1.getProactiveConditionString());
+        assertEquals("~B", trace1.getProactiveCondition().text());
     }
 
     @Test
@@ -212,7 +204,7 @@ public class MistakeCreatorTest {
         String[] features = {"A", "B", "C"};
         SwappedFeature swappedFeature = new SwappedFeature(List.of(features));
         swappedFeature.createMistake(trace1);
-        assertTrue(trace1.getProactiveConditionString().equals("C & B") || trace1.getProactiveConditionString().equals("A & C"));
+        assertTrue(trace1.getProactiveCondition().text().equals("C & B") || trace1.getProactiveCondition().text().equals("A & C"));
     }
 
     @Test
@@ -237,7 +229,7 @@ public class MistakeCreatorTest {
         SwappedOperator swappedOperator = new SwappedOperator();
         swappedOperator.init(null);
         swappedOperator.createMistake(trace1);
-        assertEquals("A | B", trace1.getProactiveConditionString());
+        assertEquals("A | B", trace1.getProactiveCondition().text());
     }
 
     @Test
@@ -246,7 +238,7 @@ public class MistakeCreatorTest {
         SwappedOperator swappedOperator = new SwappedOperator();
         swappedOperator.init(null);
         swappedOperator.createMistake(trace1);
-        assertEquals("A & B", trace1.getProactiveConditionString());
+        assertEquals("A & B", trace1.getProactiveCondition().text());
     }
 
     @Test
@@ -254,7 +246,7 @@ public class MistakeCreatorTest {
         mistake.MistakeCreatorTest.MockFeatureTrace trace1 = new mistake.MistakeCreatorTest.MockFeatureTrace("A | B | C");
         SwappedOperator swappedOperator = new SwappedOperator();
         swappedOperator.createMistake(trace1);
-        assertEquals("A & B | C", trace1.getProactiveConditionString());
+        assertEquals("A & B | C", trace1.getProactiveCondition().text());
     }
 
     @Test
@@ -270,7 +262,7 @@ public class MistakeCreatorTest {
         MissingConjunction missingConjunction = new MissingConjunction();
         missingConjunction.init(null);
         missingConjunction.createMistake(trace1);
-        assertTrue(trace1.getProactiveConditionString().equals("A & $true") || trace1.getProactiveConditionString().equals("$true & B"));
+        assertTrue(trace1.getProactiveCondition().text().equals("A & $true") || trace1.getProactiveCondition().text().equals("$true & B"));
     }
 
     @Test
@@ -278,7 +270,7 @@ public class MistakeCreatorTest {
         mistake.MistakeCreatorTest.MockFeatureTrace trace1 = new mistake.MistakeCreatorTest.MockFeatureTrace("A & B");
         MissingConjunction missingConjunction = new MissingConjunction();
         missingConjunction.createMistake(trace1);
-        assertTrue(trace1.getProactiveConditionString().equals("A & $true") || trace1.getProactiveConditionString().equals("$true & B"));
+        assertTrue(trace1.getProactiveCondition().text().equals("A & $true") || trace1.getProactiveCondition().text().equals("$true & B"));
     }
 
     @Test
@@ -318,13 +310,13 @@ public class MistakeCreatorTest {
         traceCollection.add(trace3);
         traceCollection.add(trace4);
         traceCollection.add(trace5);
-        mistake.MistakeCreatorTest.MockRepository repo = new mistake.MistakeCreatorTest.MockRepository(traceCollection);
+        Repository.Op repo = mockRepository(traceCollection);
         String[] features = {"A", "B"};
         SwappedFeature swappedFeature = new SwappedFeature(List.of(features));
         MistakeCreator mistakeCreator = new MistakeCreator(swappedFeature);
         mistakeCreator.createMistakePercentage(repo, repo.getFeatureTraces(), 40);
 
-        Collection<String> conditions = repo.getFeatureTraces().stream().map(FeatureTrace::getProactiveConditionString).toList();
+        Collection<String> conditions = repo.getFeatureTraces().stream().map(trace -> trace.getProactiveCondition().text()).toList();
         int unchanged = (int) conditions.stream().filter(s -> s.equals("A")).count();
         int changed = (int) conditions.stream().filter(s -> s.equals("B")).count();
         assertEquals(3, unchanged);
@@ -344,13 +336,13 @@ public class MistakeCreatorTest {
         traceCollection.add(trace3);
         traceCollection.add(trace4);
         traceCollection.add(trace5);
-        mistake.MistakeCreatorTest.MockRepository repo = new mistake.MistakeCreatorTest.MockRepository(traceCollection);
+        Repository.Op repo = mockRepository(traceCollection);
         String[] features = {"A", "B"};
         SwappedFeature swappedFeature = new SwappedFeature(List.of(features));
         MistakeCreator mistakeCreator = new MistakeCreator(swappedFeature);
         mistakeCreator.createMistakePercentage(repo, repo.getFeatureTraces(), 70);
 
-        Collection<String> conditions = repo.getFeatureTraces().stream().map(FeatureTrace::getProactiveConditionString).toList();
+        Collection<String> conditions = repo.getFeatureTraces().stream().map(trace -> trace.getProactiveCondition().text()).toList();
         int unchanged = (int) conditions.stream().filter(s -> s.equals("A")).count();
         int changed = (int) conditions.stream().filter(s -> s.equals("B")).count();
         assertEquals(2, unchanged);
@@ -370,7 +362,7 @@ public class MistakeCreatorTest {
         traceCollection.add(trace3);
         traceCollection.add(trace4);
         traceCollection.add(trace5);
-        mistake.MistakeCreatorTest.MockRepository repo = new mistake.MistakeCreatorTest.MockRepository(traceCollection);
+        Repository.Op repo = mockRepository(traceCollection);
         String[] features = {"A"};
         SwappedFeature swappedFeature = new SwappedFeature(List.of(features));
         MistakeCreator mistakeCreator = new MistakeCreator(swappedFeature);
@@ -390,7 +382,7 @@ public class MistakeCreatorTest {
         traceCollection.add(trace3);
         traceCollection.add(trace4);
         traceCollection.add(trace5);
-        mistake.MistakeCreatorTest.MockRepository repo = new mistake.MistakeCreatorTest.MockRepository(traceCollection);
+        Repository.Op repo = mockRepository(traceCollection);
         String[] features = {"A"};
         SwappedFeature swappedFeature = new SwappedFeature(List.of(features));
         MistakeCreator mistakeCreator = new MistakeCreator(swappedFeature);
@@ -410,256 +402,22 @@ public class MistakeCreatorTest {
         traceCollection.add(trace3);
         traceCollection.add(trace4);
         traceCollection.add(trace5);
-        mistake.MistakeCreatorTest.MockRepository repo = new mistake.MistakeCreatorTest.MockRepository(traceCollection);
+        Repository.Op repo = mockRepository(traceCollection);
         String[] features = {"A"};
         SwappedFeature swappedFeature = new SwappedFeature(List.of(features));
         MistakeCreator mistakeCreator = new MistakeCreator(swappedFeature);
         assertThrows(RuntimeException.class, () -> mistakeCreator.createMistakePercentage(repo, repo.getFeatureTraces(), 150));
     }
 
-    static class MockFeatureTrace implements FeatureTrace {
-        private String proactiveCondition;
+    static class MockFeatureTrace extends FeatureTraceStub {
         public MockFeatureTrace(String proactiveCondition){
-            this.proactiveCondition = proactiveCondition;
-        }
-
-        @Override
-        public boolean holds(Configuration configuration, EvaluationStrategy evaluationStrategy) {
-            return false;
-        }
-
-        @Override
-        public Node getNode() {
-            return null;
-        }
-
-        @Override
-        public void setNode(Node node) {
-
-        }
-
-        @Override
-        public boolean containsProactiveCondition() {
-            return false;
-        }
-
-        @Override
-        public void setRetroactiveCondition(String retroactiveConditionString) {
-
-        }
-
-        @Override
-        public void setProactiveCondition(String proactiveConditionString) {
-            this.proactiveCondition = proactiveConditionString;
-        }
-
-        @Override
-        public void addProactiveCondition(String proactiveCondition) {
-
-        }
-
-        @Override
-        public void removeProactiveCondition() {
-
-        }
-
-        @Override
-        public void addRetroactiveCondition(String retroactiveCondition) {
-
-        }
-
-        @Override
-        public void buildProactiveConditionConjunction(String newCondition) {
-
-        }
-
-        @Override
-        public String getProactiveConditionString() {
-            return this.proactiveCondition;
-        }
-
-        @Override
-        public String getRetroactiveConditionString() {
-            return null;
-        }
-
-        @Override
-        public void fuseFeatureTrace(FeatureTrace featureTrace) {
-
-        }
-
-        @Override
-        public String getOverallConditionString(EvaluationStrategy evaluationStrategy) {
-            return null;
+            super(proactiveCondition);
         }
     }
 
-    static class MockRepository implements Repository.Op {
-
-        Collection<FeatureTrace> traces;
-
-        public MockRepository(Collection<FeatureTrace> traces){
-            this.traces = traces;
-        }
-
-        @Override
-        public ArrayList<Variant> getVariants() {
-            return null;
-        }
-
-        @Override
-        public Variant getVariant(Configuration configuration) {
-            return null;
-        }
-
-        @Override
-        public Variant getVariant(String id) {
-            return null;
-        }
-
-        @Override
-        public Association getAssociation(String id) {
-            return null;
-        }
-
-        @Override
-        public ArrayList<Feature> getFeature() {
-            return null;
-        }
-
-        @Override
-        public void updateVariant(Variant variant, Configuration configuration, String name) {
-
-        }
-
-        @Override
-        public Collection<Commit> getCommits() {
-            return null;
-        }
-
-        @Override
-        public void setCommits(Collection<Commit> commits) {
-
-        }
-
-        @Override
-        public void addCommit(Commit commit) {
-
-        }
-
-        @Override
-        public Collection<FeatureTrace> getFeatureTraces() {
-            return this.traces;
-        }
-
-        @Override
-        public void setMaintreeBuildingStrategy(MainTreeBuildingStrategy mainTreeBuildingStrategy) {
-
-        }
-
-        @Override
-        public MainTreeBuildingStrategy getMainTreeBuildingStrategy() {
-            return null;
-        }
-
-        @Override
-        public void setEvaluationStrategy(EvaluationStrategy evaluationStrategy) {
-
-        }
-
-        @Override
-        public EvaluationStrategy getEvaluationStrategy() {
-            return null;
-        }
-
-        @Override
-        public Collection<? extends Feature> getFeatures() {
-            return null;
-        }
-
-        @Override
-        public Collection<? extends Association.Op> getAssociations() {
-            return null;
-        }
-
-        @Override
-        public Collection<? extends at.jku.isse.ecco.module.Module> getModules(int order) {
-            return null;
-        }
-
-        @Override
-        public Feature getFeature(String id) {
-            return null;
-        }
-
-        @Override
-        public Feature getOrphanedFeature(String id, String name) {
-            return null;
-        }
-
-        @Override
-        public Feature addFeature(String id, String name) {
-            return null;
-        }
-
-        @Override
-        public void addVariant(Variant variant) {
-
-        }
-
-        @Override
-        public void addAssociation(Association.Op association) {
-
-        }
-
-        @Override
-        public void removeVariant(Variant variant) {
-
-        }
-
-        @Override
-        public void removeAssociation(Association.Op association) {
-
-        }
-
-        @Override
-        public at.jku.isse.ecco.module.Module getOrphanedModule(Feature[] posFeatures, Feature[] neg) {
-            return null;
-        }
-
-        @Override
-        public int getMaxOrder() {
-            return 0;
-        }
-
-        @Override
-        public void setMaxOrder(int maxOrder) {
-
-        }
-
-        @Override
-        public EntityFactory getEntityFactory() {
-            return null;
-        }
-
-        @Override
-        public void buildMainTree() {
-
-        }
-
-        @Override
-        public Node.Op getMainTree() {
-            return null;
-        }
-
-        @Override
-        public at.jku.isse.ecco.module.Module getModule(Feature[] pos, Feature[] neg) {
-            return null;
-        }
-
-        @Override
-        public Module addModule(Feature[] pos, Feature[] neg) {
-            return null;
-        }
+    private static Repository.Op mockRepository(Collection<FeatureTrace> traces){
+        Repository.Op repository = mock(Repository.Op.class);
+        doReturn(traces).when(repository).getFeatureTraces();
+        return repository;
     }
 }

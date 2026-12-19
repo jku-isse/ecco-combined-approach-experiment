@@ -1,5 +1,8 @@
 package anon.ecco.experiment.mistake;
 
+import at.jku.isse.ecco.logic.LogicCondition;
+import anon.ecco.experiment.utils.TraceKeys;
+import anon.ecco.experiment.utils.Conditions;
 import anon.ecco.experiment.mistake.strategy.MistakeStrategy;
 import at.jku.isse.ecco.featuretrace.FeatureTrace;
 import at.jku.isse.ecco.repository.Repository;
@@ -27,8 +30,8 @@ public class MistakeCreator {
             throw new RuntimeException(String.format("Percentage of feature traces is invalid (%d).", percentage));
         }
         int noOfMistakes = (featureTraces.size() * percentage) / 100;
-        List<FeatureTrace> featureTraceList = new ArrayList<>(featureTraces);
-        Collections.shuffle(featureTraceList);
+        // a higher percentage contains the wrong traces of every lower one
+        List<FeatureTrace> featureTraceList = TraceKeys.ranked(featureTraces, "mistake");
         Iterator<FeatureTrace> iterator = featureTraceList.stream().iterator();
         int attempts = noOfMistakes;
 
@@ -38,7 +41,7 @@ public class MistakeCreator {
                         noOfMistakes - mistakesCreated));
             }
             FeatureTrace trace = iterator.next();
-            String originalCondition = trace.getProactiveConditionString();
+            String originalCondition = Conditions.text(trace.getProactiveCondition());
             if (!this.attemptMistake(trace)){
                 attempts++;
             } else {
@@ -51,7 +54,7 @@ public class MistakeCreator {
     public void restoreOriginalConditions(){
         for (FeatureTrace trace : this.originalConditions.keySet()){
             String originalCondition = this.originalConditions.get(trace);
-            trace.setProactiveCondition(originalCondition);
+            trace.setProactiveCondition(LogicCondition.of(originalCondition));
         }
     }
 

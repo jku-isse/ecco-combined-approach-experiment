@@ -1,5 +1,7 @@
 package anon.ecco.experiment.mistake.strategy;
 
+import at.jku.isse.ecco.logic.LogicCondition;
+import anon.ecco.experiment.utils.Conditions;
 import anon.ecco.experiment.utils.CollectionUtils;
 import at.jku.isse.ecco.featuretrace.FeatureTrace;
 import at.jku.isse.ecco.repository.Repository;
@@ -18,13 +20,13 @@ public class SwappedCondition extends MistakeStrategy {
             if (!this.initFlag){
                 throw new RuntimeException("init() not called before creating a mistake in SwappedCondition.");
             }
-            String oldCondition = trace.getProactiveConditionString();
+            String oldCondition = Conditions.text(trace.getProactiveCondition());
             Collection<String> differentConditions = this.originalConditions.stream().filter(c -> !oldCondition.equals(c)).collect(Collectors.toSet());
             if (differentConditions.size() == 0){
                 throw new RuntimeException("There are no different conditions to swap with.");
             }
             String newCondition = CollectionUtils.getRandom(differentConditions);
-            trace.setProactiveCondition(newCondition);
+            trace.setProactiveCondition(LogicCondition.of(newCondition));
             return newCondition;
         } catch (Exception e){
             throw new RuntimeException("SwappedCondition failed to create mistake.");
@@ -35,7 +37,7 @@ public class SwappedCondition extends MistakeStrategy {
     public void init(Repository.Op repository) {
         this.initFlag = true;
         Collection<FeatureTrace> featureTraces = repository.getFeatureTraces();
-        this.originalConditions = featureTraces.stream().map(FeatureTrace::getProactiveConditionString).collect(Collectors.toList());
+        this.originalConditions = featureTraces.stream().map(t -> t.getProactiveCondition() == null ? null : t.getProactiveCondition().text()).collect(Collectors.toList());
     }
 
     @Override

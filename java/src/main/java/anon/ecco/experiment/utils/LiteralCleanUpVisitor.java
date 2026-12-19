@@ -1,5 +1,6 @@
 package anon.ecco.experiment.utils;
 
+import at.jku.isse.ecco.logic.LogicCondition;
 import at.jku.isse.ecco.featuretrace.FeatureTrace;
 import at.jku.isse.ecco.tree.Node;
 
@@ -27,17 +28,17 @@ public class LiteralCleanUpVisitor implements Node.Op.NodeVisitor {
         }
 
         String repoName = this.literalNameMap.get(groundTruthName);
-        String retroactiveCondition = trace.getRetroactiveConditionString();
-        String proactiveCondition = trace.getProactiveConditionString();
+        String retroactiveCondition = Conditions.text(trace.getRetroactiveCondition());
+        String proactiveCondition = Conditions.text(trace.getProactiveCondition());
 
         if (retroactiveCondition != null){
             String cleanedRetroactiveCondition = retroactiveCondition.replace(repoName, groundTruthName);
-            trace.setRetroactiveCondition(cleanedRetroactiveCondition);
+            trace.setRetroactiveCondition(LogicCondition.of(cleanedRetroactiveCondition));
         }
 
         if (proactiveCondition != null){
             String cleanedProactiveCondition = proactiveCondition.replace(repoName, groundTruthName);
-            trace.setProactiveCondition(cleanedProactiveCondition);
+            trace.setProactiveCondition(LogicCondition.of(cleanedProactiveCondition));
         }
     }
 }
