@@ -80,6 +80,15 @@ To summarize the file, run `python python/src/summary/contradictions.py`. To rep
 
 ## Replication
 
+The experiment can be run with Docker (recommended) or directly with Java 21. Both use the settings in the [properties file](java/src/main/resources/configuration/experiment.properties), which reproduce the published results:
+
+- all nine subject systems, with 3, 5, and 7 variants and 30 repetitions each,
+- 0% to 25% proactive traces in steps of 5%, and 0%, 25%, 50%, 75%, and 100% erroneous traces for each of the three error types,
+- both heuristics (`heuristics=DISJUNCTION,CONJUNCTION`),
+- with and without boosting (`boosting=BOTH`): in each scenario, the variants are committed and the traces and errors are added once; the combined trace tree is then built and evaluated with and without boosting, so both use exactly the same variants and traces. The column `boost` in the result databases tells them apart.
+
+All random choices derive from fixed seeds, so every run yields the same results.
+
 To rerun the experiments, you need create a Docker Image using the Dockerfile in this repository.  
 Run in the root directory of this repository:
 
@@ -132,8 +141,24 @@ for archive in ground_truth/REPOS/*.zip; do unzip -q "$archive" -d ground_truth/
 Then, set `vevosGroundTruthDatasetPath` in the [properties file](java/src/main/resources/configuration/experiment.properties) to the absolute path of the `ground_truth` folder.
 
 Run the experiment in the folder `java` with `./gradlew run`. To use another properties file, pass its absolute path: `./gradlew run --args="<properties file>"`.
+The result databases are written to `java/build/resources/main/database`, and an interrupted run continues after the last complete repetition, as in the container.
+
+To plot the results, pass the database and the target folder, as the default paths are those of the container. Run in the root directory of this repository:
+
+```shell
+pip install matplotlib numpy seaborn pandas scipy pillow
+python python/src/plotting/result_plotting.py java/build/resources/main/database/results.db <target folder>
+python python/src/plotting/result_plotting.py java/build/resources/main/database/results_conjunction.db <target folder>/conjunction
+```
 
 ### Changing the experiment's setup
 
-To change the experimental setup configurations, adapt the [properties file](java/src/main/resources/configuration/experiment.properties). For example, `heuristics` selects disjunctions, conjunctions, or both.
+To change the experimental setup configurations, adapt the [properties file](java/src/main/resources/configuration/experiment.properties). For example:
+
+- `datasets` selects the subject systems,
+- `numbersOfVariants`, `numberOfRepetitions`, `featureTracePercentages`, and `mistakePercentages` select the scenarios,
+- `heuristics` selects disjunctions, conjunctions, or both,
+- `boosting` selects `ENABLED` (only with boosting), `DISABLED` (only without), or `BOTH`.
+
+The Docker image contains the properties file, so rebuild the image after changing it.
 Creating the resulting images will fail for a changed configuration, as the corresponding plots are tailored to the configurations used in the original experiment. Nevertheless, the container will create a database with resulting data for the changed configuration.
